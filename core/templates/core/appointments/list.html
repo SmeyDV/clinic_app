@@ -1,0 +1,56 @@
+{% extends 'core/base.html' %}
+{% block title %}Appointments{% endblock %}
+{% block breadcrumb %}Appointments{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Appointments</div>
+    <div class="page-subtitle">{{ appointments|length }} total appointments</div>
+  </div>
+  <a href="{% url 'appointment_create' %}" class="btn btn-primary">+ New Appointment</a>
+</div>
+
+<div class="card">
+  {% if appointments %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Patient</th>
+          <th>Doctor</th>
+          <th>Scheduled</th>
+          <th>Reason</th>
+          <th>Status</th>
+          <th>Notes</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in appointments %}
+        <tr>
+          <td style="font-weight:500;">{{ a.patient.full_name }}</td>
+          <td>Dr. {{ a.doctor.full_name }}<br><small style="color:var(--muted);">{{ a.doctor.specialization }}</small></td>
+          <td class="mono" style="font-size:12px;">{{ a.scheduled_at|date:"Y-m-d" }}<br>{{ a.scheduled_at|date:"H:i" }}</td>
+          <td>{{ a.reason|truncatechars:60 }}</td>
+          <td>
+            {% if a.status == 'Completed' %}<span class="badge badge-green">{{ a.status }}</span>
+            {% elif a.status == 'Scheduled' %}<span class="badge badge-blue">{{ a.status }}</span>
+            {% elif a.status == 'Cancelled' %}<span class="badge badge-red">{{ a.status }}</span>
+            {% else %}<span class="badge badge-grey">{{ a.status }}</span>{% endif %}
+          </td>
+          <td style="font-size:12px; color:var(--muted);">{{ a.notes|default:"–"|truncatechars:40 }}</td>
+          <td>
+            <a href="{% url 'appointment_edit' a.id %}" class="btn btn-edit">Edit</a>
+            <a href="{% url 'appointment_delete' a.id %}" class="btn btn-danger-ghost" onclick="return confirm('Delete this appointment?')">Del</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">No appointments yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

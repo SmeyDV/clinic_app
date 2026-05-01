@@ -1,0 +1,75 @@
+{% extends 'core/base.html' %}
+{% block title %}Unpaid Billings{% endblock %}
+{% block breadcrumb %}Reports / Unpaid Billing Records{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Unpaid Billing Records</div>
+    <div class="page-subtitle">All unpaid and partial billing records</div>
+  </div>
+</div>
+
+<div class="summary-row">
+  <div class="summary-box red">
+    <div class="s-label">Total Outstanding</div>
+    <div class="s-value">${{ total_outstanding|floatformat:2 }}</div>
+  </div>
+  <div class="summary-box">
+    <div class="s-label">Records</div>
+    <div class="s-value">{{ billings|length }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Outstanding Billings</div>
+    <div style="display:flex; gap:8px;">
+      <span class="badge badge-red">Unpaid</span>
+      <span class="badge badge-orange">Partial</span>
+    </div>
+  </div>
+
+  {% if billings %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Patient</th>
+          <th>Description</th>
+          <th>Total Amount</th>
+          <th>Paid</th>
+          <th>Balance Due</th>
+          <th>Status</th>
+          <th>Billing Date</th>
+          <th>Due Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in billings %}
+        <tr>
+          <td class="mono" style="color:var(--muted);">{{ forloop.counter }}</td>
+          <td style="font-weight:500;">{{ b.patient.full_name }}</td>
+          <td>{{ b.description|truncatechars:50 }}</td>
+          <td class="mono">${{ b.amount|floatformat:2 }}</td>
+          <td class="mono" style="color:var(--accent);">${{ b.amount_paid|floatformat:2 }}</td>
+          <td class="mono" style="color:var(--danger); font-weight:600;">${{ b.amount|floatformat:2 }}</td>
+          <td>
+            {% if b.payment_status == 'Unpaid' %}<span class="badge badge-red">Unpaid</span>
+            {% else %}<span class="badge badge-orange">Partial</span>{% endif %}
+          </td>
+          <td class="mono" style="font-size:12px;">{{ b.billing_date|date:"Y-m-d" }}</td>
+          <td class="mono" style="font-size:12px; {% if b.due_date %}color:var(--warn);{% else %}color:var(--muted);{% endif %}">
+            {{ b.due_date|date:"Y-m-d"|default:"Not set" }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">No unpaid billings. All clear ✓</div>
+  {% endif %}
+</div>
+{% endblock %}

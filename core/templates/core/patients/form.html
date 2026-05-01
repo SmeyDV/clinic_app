@@ -1,0 +1,57 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'patient_list' %}" style="color:var(--muted);text-decoration:none;">Patients</a> / {{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">{{ title }}</div>
+    <div class="page-subtitle">Patient Registration Form</div>
+  </div>
+</div>
+
+<div class="card" style="max-width:740px;">
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-grid">
+      <div class="form-group full">
+        <label for="{{ form.full_name.id_for_label }}">Full Name *</label>
+        {{ form.full_name }}
+        {% if form.full_name.errors %}<small style="color:var(--danger);">{{ form.full_name.errors.0 }}</small>{% endif %}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.dob.id_for_label }}">Date of Birth *</label>
+        {{ form.dob }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.gender.id_for_label }}">Gender *</label>
+        {{ form.gender }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.phone.id_for_label }}">Phone *</label>
+        {{ form.phone }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.email.id_for_label }}">Email</label>
+        {{ form.email }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.blood_type.id_for_label }}">Blood Type</label>
+        {{ form.blood_type }}
+      </div>
+      <div class="form-group full">
+        <label for="{{ form.address.id_for_label }}">Address</label>
+        {{ form.address }}
+      </div>
+      <div class="form-group full">
+        <label for="{{ form.allergies.id_for_label }}">Known Allergies</label>
+        {{ form.allergies }}
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save Patient</button>
+      <a href="{% url 'patient_list' %}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

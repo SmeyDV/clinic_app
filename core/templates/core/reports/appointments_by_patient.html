@@ -1,0 +1,77 @@
+{% extends 'core/base.html' %}
+{% block title %}Appointments by Patient{% endblock %}
+{% block breadcrumb %}Reports / Appointments by Patient{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Appointments by Patient</div>
+    <div class="page-subtitle">Select a patient to view their appointment history</div>
+  </div>
+</div>
+
+<form method="get" class="filter-bar">
+  <div class="form-group">
+    <label>Select Patient</label>
+    <select name="patient_id" class="form-control">
+      <option value="">-- Select Patient --</option>
+      {% for p in patients %}
+        <option value="{{ p.id }}" {% if selected_patient and selected_patient.id == p.id %}selected{% endif %}>{{ p.full_name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="btn btn-primary">Generate Report</button>
+</form>
+
+{% if selected_patient %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">{{ selected_patient.full_name }}</div>
+      <div style="color:var(--muted); font-size:12px; margin-top:3px;">
+        DOB: {{ selected_patient.dob|date:"Y-m-d" }} · {{ selected_patient.gender }} · {{ selected_patient.blood_type }} · {{ selected_patient.phone }}
+      </div>
+    </div>
+    <span class="badge badge-blue">{{ appointments|length }} appointment(s)</span>
+  </div>
+
+  {% if appointments %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Doctor</th>
+          <th>Specialization</th>
+          <th>Scheduled At</th>
+          <th>Reason</th>
+          <th>Status</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in appointments %}
+        <tr>
+          <td class="mono" style="color:var(--muted);">{{ forloop.counter }}</td>
+          <td style="font-weight:500;">Dr. {{ a.doctor.full_name }}</td>
+          <td><span class="badge badge-blue">{{ a.doctor.specialization }}</span></td>
+          <td class="mono" style="font-size:12px;">{{ a.scheduled_at|date:"Y-m-d H:i" }}</td>
+          <td>{{ a.reason }}</td>
+          <td>
+            {% if a.status == 'Completed' %}<span class="badge badge-green">{{ a.status }}</span>
+            {% elif a.status == 'Scheduled' %}<span class="badge badge-blue">{{ a.status }}</span>
+            {% elif a.status == 'Cancelled' %}<span class="badge badge-red">{{ a.status }}</span>
+            {% else %}<span class="badge badge-grey">{{ a.status }}</span>{% endif %}
+          </td>
+          <td style="font-size:12px; color:var(--muted);">{{ a.notes|default:"–" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">No appointments found for this patient.</div>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

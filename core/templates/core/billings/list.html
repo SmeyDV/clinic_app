@@ -1,0 +1,64 @@
+{% extends 'core/base.html' %}
+{% block title %}Billing{% endblock %}
+{% block breadcrumb %}Billing{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Billing</div>
+    <div class="page-subtitle">{{ billings|length }} billing records</div>
+  </div>
+  <a href="{% url 'billing_create' %}" class="btn btn-primary">+ New Billing</a>
+</div>
+
+<div class="card">
+  {% if billings %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Patient</th>
+          <th>Description</th>
+          <th>Amount ($)</th>
+          <th>Paid ($)</th>
+          <th>Balance ($)</th>
+          <th>Status</th>
+          <th>Method</th>
+          <th>Billing Date</th>
+          <th>Due Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in billings %}
+        <tr>
+          <td style="font-weight:500;">{{ b.patient.full_name }}</td>
+          <td>{{ b.description|truncatechars:50 }}</td>
+          <td class="mono">${{ b.amount|floatformat:2 }}</td>
+          <td class="mono" style="color:var(--accent);">${{ b.amount_paid|floatformat:2 }}</td>
+          <td class="mono" style="color:{% if b.amount > b.amount_paid %}var(--danger){% else %}var(--accent){% endif %};">
+            ${{ b.amount|add:"-0"|floatformat:2 }}
+          </td>
+          <td>
+            {% if b.payment_status == 'Paid' %}<span class="badge badge-green">Paid</span>
+            {% elif b.payment_status == 'Unpaid' %}<span class="badge badge-red">Unpaid</span>
+            {% elif b.payment_status == 'Partial' %}<span class="badge badge-orange">Partial</span>
+            {% else %}<span class="badge badge-grey">{{ b.payment_status }}</span>{% endif %}
+          </td>
+          <td style="font-size:12px;">{{ b.payment_method }}</td>
+          <td class="mono" style="font-size:12px;">{{ b.billing_date|date:"Y-m-d" }}</td>
+          <td class="mono" style="font-size:12px;">{{ b.due_date|date:"Y-m-d"|default:"–" }}</td>
+          <td>
+            <a href="{% url 'billing_edit' b.id %}" class="btn btn-edit">Edit</a>
+            <a href="{% url 'billing_delete' b.id %}" class="btn btn-danger-ghost" onclick="return confirm('Delete this billing record?')">Del</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">No billing records yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

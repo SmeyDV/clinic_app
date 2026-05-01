@@ -1,0 +1,57 @@
+{% extends 'core/base.html' %}
+{% block title %}Patients{% endblock %}
+{% block breadcrumb %}Patients{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Patients</div>
+    <div class="page-subtitle">{{ patients|length }} registered patients</div>
+  </div>
+  <a href="{% url 'patient_create' %}" class="btn btn-primary">+ Register Patient</a>
+</div>
+
+<div class="card">
+  {% if patients %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>DOB</th>
+          <th>Gender</th>
+          <th>Blood</th>
+          <th>Phone</th>
+          <th>Email</th>
+          <th>Allergies</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in patients %}
+        <tr>
+          <td style="font-weight:500;">{{ p.full_name }}</td>
+          <td class="mono" style="font-size:12px;">{{ p.dob|date:"Y-m-d" }}</td>
+          <td>
+            {% if p.gender == 'Male' %}<span class="badge badge-blue">M</span>
+            {% elif p.gender == 'Female' %}<span class="badge badge-green">F</span>
+            {% else %}<span class="badge badge-grey">–</span>{% endif %}
+          </td>
+          <td><span class="badge badge-orange">{{ p.blood_type }}</span></td>
+          <td class="mono" style="font-size:12px;">{{ p.phone }}</td>
+          <td style="font-size:12px; color:var(--muted);">{{ p.email|default:"–" }}</td>
+          <td style="font-size:12px; color:var(--muted);">{{ p.allergies|default:"None"|truncatechars:30 }}</td>
+          <td>
+            <a href="{% url 'patient_edit' p.id %}" class="btn btn-edit">Edit</a>
+            <a href="{% url 'patient_delete' p.id %}" class="btn btn-danger-ghost" onclick="return confirm('Delete {{ p.full_name }}?')">Del</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">No patients registered yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

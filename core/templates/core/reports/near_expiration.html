@@ -1,0 +1,88 @@
+{% extends 'core/base.html' %}
+{% block title %}Near Expiration{% endblock %}
+{% block breadcrumb %}Reports / Inventory Near Expiration{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Near Expiration Items</div>
+    <div class="page-subtitle">Items expiring within {{ days }} days</div>
+  </div>
+</div>
+
+<form method="get" class="filter-bar">
+  <div class="form-group">
+    <label>Days Threshold</label>
+    <select name="days" class="form-control">
+      <option value="30"  {% if days == 30  %}selected{% endif %}>Within 30 days</option>
+      <option value="60"  {% if days == 60  %}selected{% endif %}>Within 60 days</option>
+      <option value="90"  {% if days == 90  %}selected{% endif %}>Within 90 days</option>
+      <option value="180" {% if days == 180 %}selected{% endif %}>Within 180 days</option>
+    </select>
+  </div>
+  <button type="submit" class="btn btn-primary">Filter</button>
+</form>
+
+{% if expired %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title" style="color:var(--danger);">⚠ Already Expired</div>
+    <span class="badge badge-red">{{ expired|length }} item(s)</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Item</th><th>Category</th><th>Qty</th><th>Unit</th><th>Expiration Date</th><th>Supplier</th></tr>
+      </thead>
+      <tbody>
+        {% for i in expired %}
+        <tr>
+          <td style="font-weight:500; color:var(--danger);">{{ i.item_name }}</td>
+          <td><span class="badge badge-red">{{ i.category }}</span></td>
+          <td class="mono">{{ i.quantity }}</td>
+          <td>{{ i.unit }}</td>
+          <td class="mono" style="color:var(--danger); font-size:12px;">{{ i.expiration_date|date:"Y-m-d" }}</td>
+          <td style="font-size:12px; color:var(--muted);">{{ i.supplier|default:"–" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Expiring Within {{ days }} Days</div>
+    <span class="badge badge-orange">{{ items|length }} item(s)</span>
+  </div>
+  {% if items %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Item</th><th>Category</th><th>Qty</th><th>Unit</th><th>Unit Price</th><th>Expiration Date</th><th>Supplier</th></tr>
+      </thead>
+      <tbody>
+        {% for i in items %}
+        <tr>
+          <td style="font-weight:500;">{{ i.item_name }}</td>
+          <td>
+            {% if i.category == 'Medicine' %}<span class="badge badge-green">{{ i.category }}</span>
+            {% elif i.category == 'Equipment' %}<span class="badge badge-blue">{{ i.category }}</span>
+            {% else %}<span class="badge badge-grey">{{ i.category }}</span>{% endif %}
+          </td>
+          <td class="mono">{{ i.quantity }}</td>
+          <td>{{ i.unit }}</td>
+          <td class="mono">${{ i.unit_price|floatformat:2 }}</td>
+          <td class="mono" style="color:var(--warn); font-size:12px;">{{ i.expiration_date|date:"Y-m-d" }}</td>
+          <td style="font-size:12px; color:var(--muted);">{{ i.supplier|default:"–" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">No items expiring within {{ days }} days. ✓</div>
+  {% endif %}
+</div>
+{% endblock %}

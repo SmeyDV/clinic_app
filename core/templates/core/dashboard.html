@@ -1,0 +1,97 @@
+{% extends 'core/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Dashboard</div>
+    <div class="page-subtitle">System overview — ClinicOS</div>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Total Patients</div>
+    <div class="stat-value">{{ patient_count }}</div>
+  </div>
+  <div class="stat-card info">
+    <div class="stat-label">Total Doctors</div>
+    <div class="stat-value">{{ doctor_count }}</div>
+  </div>
+  <div class="stat-card warn">
+    <div class="stat-label">Appointments</div>
+    <div class="stat-value">{{ appointment_count }}</div>
+  </div>
+  <div class="stat-card danger">
+    <div class="stat-label">Unpaid Billings</div>
+    <div class="stat-value">{{ unpaid_count }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Recent Appointments</div>
+    <a href="{% url 'appointment_create' %}" class="btn btn-primary btn-sm">+ New Appointment</a>
+  </div>
+  {% if recent_appointments %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Patient</th>
+          <th>Doctor</th>
+          <th>Scheduled</th>
+          <th>Reason</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in recent_appointments %}
+        <tr>
+          <td>{{ a.patient.full_name }}</td>
+          <td>Dr. {{ a.doctor.full_name }}</td>
+          <td class="mono" style="font-size:12px;">{{ a.scheduled_at|date:"Y-m-d H:i" }}</td>
+          <td>{{ a.reason|truncatechars:50 }}</td>
+          <td>
+            {% if a.status == 'Completed' %}<span class="badge badge-green">{{ a.status }}</span>
+            {% elif a.status == 'Scheduled' %}<span class="badge badge-blue">{{ a.status }}</span>
+            {% elif a.status == 'Cancelled' %}<span class="badge badge-red">{{ a.status }}</span>
+            {% else %}<span class="badge badge-grey">{{ a.status }}</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">No appointments yet — <a href="{% url 'appointment_create' %}" style="color:var(--accent);">create one</a></div>
+  {% endif %}
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+  <div class="card" style="margin:0;">
+    <div class="card-header">
+      <div class="card-title">Quick Links</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <a href="{% url 'patient_create' %}" class="btn btn-outline">⊕ Register Patient</a>
+      <a href="{% url 'doctor_create' %}" class="btn btn-outline">⊞ Register Doctor</a>
+      <a href="{% url 'billing_create' %}" class="btn btn-outline">◉ New Billing</a>
+      <a href="{% url 'inventory_create' %}" class="btn btn-outline">▣ Add Inventory</a>
+    </div>
+  </div>
+  <div class="card" style="margin:0;">
+    <div class="card-header">
+      <div class="card-title">Reports</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <a href="{% url 'report_appt_patient' %}" class="btn btn-outline">→ Appointments by Patient</a>
+      <a href="{% url 'report_appt_doctor' %}" class="btn btn-outline">→ Appointments by Doctor</a>
+      <a href="{% url 'report_billing_history' %}" class="btn btn-outline">→ Billing History</a>
+      <a href="{% url 'report_near_expiration' %}" class="btn btn-outline">→ Near Expiration Items</a>
+      <a href="{% url 'report_unpaid' %}" class="btn btn-outline">→ Unpaid Billings</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

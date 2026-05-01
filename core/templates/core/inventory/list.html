@@ -1,0 +1,60 @@
+{% extends 'core/base.html' %}
+{% block title %}Inventory{% endblock %}
+{% block breadcrumb %}Inventory{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Inventory</div>
+    <div class="page-subtitle">{{ items|length }} items in stock</div>
+  </div>
+  <a href="{% url 'inventory_create' %}" class="btn btn-primary">+ Add Item</a>
+</div>
+
+<div class="card">
+  {% if items %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Item Name</th>
+          <th>Category</th>
+          <th>Quantity</th>
+          <th>Unit</th>
+          <th>Unit Price</th>
+          <th>Supplier</th>
+          <th>Expiration</th>
+          <th>Reorder Lvl</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for i in items %}
+        <tr>
+          <td style="font-weight:500;">{{ i.item_name }}</td>
+          <td>
+            {% if i.category == 'Medicine' %}<span class="badge badge-green">{{ i.category }}</span>
+            {% elif i.category == 'Equipment' %}<span class="badge badge-blue">{{ i.category }}</span>
+            {% elif i.category == 'PPE' %}<span class="badge badge-orange">{{ i.category }}</span>
+            {% else %}<span class="badge badge-grey">{{ i.category }}</span>{% endif %}
+          </td>
+          <td class="mono" style="{% if i.quantity <= i.reorder_level %}color:var(--warn);font-weight:600;{% endif %}">{{ i.quantity }}</td>
+          <td style="color:var(--muted);">{{ i.unit }}</td>
+          <td class="mono">${{ i.unit_price|floatformat:2 }}</td>
+          <td style="color:var(--muted); font-size:12px;">{{ i.supplier|default:"–" }}</td>
+          <td class="mono" style="font-size:12px;">{{ i.expiration_date|date:"Y-m-d"|default:"N/A" }}</td>
+          <td class="mono" style="font-size:12px; color:var(--muted);">{{ i.reorder_level }}</td>
+          <td>
+            <a href="{% url 'inventory_edit' i.id %}" class="btn btn-edit">Edit</a>
+            <a href="{% url 'inventory_delete' i.id %}" class="btn btn-danger-ghost" onclick="return confirm('Delete {{ i.item_name }}?')">Del</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">No inventory items yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

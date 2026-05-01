@@ -1,0 +1,48 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'doctor_list' %}" style="color:var(--muted);text-decoration:none;">Doctors</a> / {{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">{{ title }}</div>
+    <div class="page-subtitle">Doctor Registration Form</div>
+  </div>
+</div>
+
+<div class="card" style="max-width:740px;">
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Full Name *</label>
+        {{ form.full_name }}
+      </div>
+      <div class="form-group">
+        <label>Specialization *</label>
+        {{ form.specialization }}
+      </div>
+      <div class="form-group">
+        <label>Department</label>
+        {{ form.department }}
+      </div>
+      <div class="form-group">
+        <label>License Number *</label>
+        {{ form.license_number }}
+      </div>
+      <div class="form-group">
+        <label>Phone *</label>
+        {{ form.phone }}
+      </div>
+      <div class="form-group full">
+        <label>Email</label>
+        {{ form.email }}
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save Doctor</button>
+      <a href="{% url 'doctor_list' %}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
